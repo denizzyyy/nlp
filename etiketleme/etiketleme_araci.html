@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grup 9 · Etiketleme aracı</title>
+<style>
+  :root {
+    --bg: #f6f5f2; --panel: #ffffff; --ink: #1d1d1b; --muted: #6b6a66; --line: #e2e0da;
+    --accent: #2f5d8a; --pos: #1f7a4d; --pos-bg: #e3f3ea; --neg: #8a8984; --neg-bg: #f0efeb;
+    --warn-bg: #fff4d6; --warn: #7a5a00;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--bg); color: var(--ink); font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  button { font: inherit; cursor: pointer; border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+           border-radius: 8px; padding: 6px 12px; }
+  button:hover { border-color: #c9c6bd; }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button:disabled { opacity: .45; cursor: default; }
+  kbd { font: 12px ui-monospace, Menlo, monospace; border: 1px solid var(--line); border-bottom-width: 2px;
+        border-radius: 4px; padding: 0 5px; background: #fff; color: var(--muted); }
+
+  header { display: flex; align-items: center; gap: 12px; padding: 10px 20px; background: var(--panel);
+           border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; flex-wrap: wrap; }
+  header h1 { font-size: 16px; margin: 0; font-weight: 600; }
+  header .file { color: var(--muted); }
+  header .spacer { flex: 1; }
+  #progressText { font-variant-numeric: tabular-nums; font-weight: 600; }
+  #saveState { color: var(--muted); font-size: 13px; }
+
+  .banner { margin: 12px 20px 0; padding: 8px 12px; border-radius: 8px; background: var(--warn-bg); color: var(--warn); font-size: 14px; }
+
+  #empty { max-width: 640px; margin: 60px auto; text-align: center; }
+  #drop { border: 2px dashed #c9c6bd; border-radius: 14px; padding: 40px 20px; background: var(--panel); }
+  #drop.over { border-color: var(--accent); background: #eef3f8; }
+  #empty p { color: var(--muted); }
+
+  main { display: none; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; padding: 16px 20px 0; }
+  main.on { display: grid; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .meta { display: flex; gap: 14px; color: var(--muted); font-size: 13px; margin-bottom: 10px; flex-wrap: wrap; }
+  .meta b { color: var(--ink); font-variant-numeric: tabular-nums; }
+  #metin { width: 100%; min-height: 260px; height: 46vh; resize: vertical; border: 1px solid var(--line); border-radius: 8px;
+           padding: 14px 16px; font: 18px/1.65 Georgia, "Iowan Old Style", serif; color: var(--ink); background: #fffefb; }
+  #metin:focus { outline: 2px solid #c8d6e5; }
+  .row { display: flex; gap: 10px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+  #not { flex: 1; min-width: 200px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font: inherit; }
+  .hint { color: var(--muted); font-size: 13px; }
+
+  #semptomlar { display: flex; flex-direction: column; gap: 6px; }
+  .s { display: grid; grid-template-columns: 26px 1fr 52px; align-items: center; gap: 10px; padding: 8px 10px;
+       border: 1px solid var(--line); border-radius: 9px; background: var(--panel); cursor: pointer; user-select: none; }
+  .s:hover { border-color: #c9c6bd; }
+  .s .k { text-align: center; }
+  .s .v { text-align: center; font-size: 13px; font-weight: 600; border-radius: 6px; padding: 2px 0; color: var(--muted); }
+  .s.pos { background: var(--pos-bg); border-color: #9fd1b5; }
+  .s.pos .v { color: var(--pos); }
+  .s.neg .v { color: var(--neg); background: var(--neg-bg); }
+  #tanim { margin-top: 12px; font-size: 13.5px; min-height: 120px; }
+  #tanim h3 { font-size: 14px; margin: 0 0 6px; }
+  #tanim p { margin: 4px 0; }
+  #tanim .ok { color: var(--pos); font-weight: 600; }
+  #tanim .no { color: #a33; font-weight: 600; }
+
+  nav.alt { display: none; align-items: center; gap: 10px; padding: 14px 20px 6px; }
+  nav.alt.on { display: flex; }
+  #serit { display: none; flex-wrap: wrap; gap: 3px; padding: 4px 20px 24px; }
+  #serit.on { display: flex; }
+  #serit i { width: 14px; height: 14px; border-radius: 3px; background: #e6e4de; cursor: pointer; }
+  #serit i.done { background: #9fc3a9; }
+  #serit i.part { background: #ecd28f; }
+  #serit i.cur { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  #yonerge { position: fixed; top: 0; right: 0; bottom: 0; width: min(560px, 92vw); background: var(--panel);
+             border-left: 1px solid var(--line); box-shadow: -8px 0 24px rgba(0,0,0,.06); padding: 18px 22px;
+             overflow: auto; transform: translateX(105%); transition: transform .18s; z-index: 10; font-size: 14px; }
+  #yonerge.on { transform: none; }
+  #yonerge table { border-collapse: collapse; width: 100%; }
+  #yonerge td, #yonerge th { border-bottom: 1px solid var(--line); padding: 5px 6px; vertical-align: top; text-align: left; }
+  #yonerge h2 { font-size: 16px; margin: 18px 0 8px; }
+  #yonerge h2:first-of-type { margin-top: 0; }
+  @media (max-width: 900px) { main.on { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Grup 9 · Etiketleme aracı</h1>
+  <span class="file" id="dosyaAdi"></span>
+  <span class="spacer"></span>
+  <span id="saveState"></span>
+  <span id="progressText"></span>
+  <button id="btnAc">Dosya aç</button>
+  <button id="btnEksik" disabled>Sıradaki eksik</button>
+  <button id="btnYonerge">Yönerge</button>
+  <button id="btnKaydet" class="primary" disabled>CSV olarak kaydet</button>
+  <input type="file" id="fileInput" accept=".csv,text/csv" hidden>
+</header>
+
+<div class="banner" id="pilotBanner" hidden>
+  <b>Pilot dosyası:</b> Etiketlemeyi diğer etiketleyiciye danışmadan, tek başına yap. Danışılırsa kappa anlamsız olur (yönerge 1.7).
+</div>
+
+<section id="empty">
+  <div id="drop">
+    <h2 style="margin-top:0">Etiketlenecek dosyayı aç</h2>
+    <p><code>etiketleme/pilot_&lt;ad&gt;.csv</code> ya da <code>etiketleme/test_&lt;ad&gt;.csv</code> dosyasını buraya sürükle ya da seç.</p>
+    <button class="primary" id="btnAc2">Dosya seç</button>
+    <p class="hint" style="margin-top:18px">İlerleme bu tarayıcıda otomatik saklanır; sayfayı kapatıp aynı dosyayı yeniden açınca kaldığın yerden devam edersin.
+      Dosya hiçbir yere gönderilmez.</p>
+  </div>
+</section>
+
+<main id="ana">
+  <div class="card">
+    <div class="meta">
+      <span>Mesaj <b id="sira"></b></span>
+      <span>id <b id="mid"></b></span>
+      <span id="kaynak"></span>
+    </div>
+    <textarea id="metin" readonly spellcheck="false"></textarea>
+    <div class="row">
+      <button id="btnIsim" title="Metinde seçtiğin kişi adını [ISIM] ile değiştirir (yönerge 1.5)">Seçimi [ISIM] yap <kbd>I</kbd></button>
+      <input id="not" placeholder="Not: emin olmadığın durumu kısaca yaz (N)" autocomplete="off">
+    </div>
+    <p class="hint">Semptom aç/kapat: <kbd>1</kbd>…<kbd>9</kbd> <kbd>0</kbd> ·
+      Kaydet ve sonraki: <kbd>Enter</kbd> (işaretlenmeyenler 0 olur) · Gezin: <kbd>←</kbd> <kbd>→</kbd> ·
+      Not alanından çık: <kbd>Esc</kbd></p>
+  </div>
+  <div>
+    <div id="semptomlar"></div>
+    <div class="card" id="tanim"><p class="hint">Bir semptomun üzerine gel: tanımı ve sınırları burada görünür.</p></div>
+  </div>
+</main>
+
+<nav class="alt" id="altNav">
+  <button id="btnOnceki">← Önceki</button>
+  <button id="btnSonraki" class="primary">Kaydet ve sonraki →</button>
+  <span class="hint">Sarı: yarım · Yeşil: tamam</span>
+</nav>
+<div id="serit"></div>
+
+<aside id="yonerge">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <strong>Etiketleme yönergesi v1.0 (özet)</strong><button id="btnYonergeKapat">Kapat</button>
+  </div>
+  <h2>Genel kurallar</h2>
+  <table>
+    <tr><th>#</th><th>Durum</th><th>Etiket</th></tr>
+    <tr><td>G1</td><td>Şu an var ya da yakın dönemde yaşanıyor</td><td>1</td></tr>
+    <tr><td>G2</td><td>Tekrarlayan / ara ara</td><td>1</td></tr>
+    <tr><td>G3</td><td>Azalmış ama devam eden</td><td>1</td></tr>
+    <tr><td>G4</td><td>Olumsuzlanmış ("ateşim yok", "kusma olmadı")</td><td>0</td></tr>
+    <tr><td>G5</td><td>Geçmiş ve bitmiş ("ishalim geçti")</td><td>0</td></tr>
+    <tr><td>G6</td><td>Varsayım, soru, endişe ("ateş yaparsa?"); doktorun söylediği olası belirti</td><td>0</td></tr>
+    <tr><td>G7</td><td>Yaşanan ilaç yan etkisi</td><td>1</td></tr>
+    <tr><td>G8</td><td>Mesajın konusu olan başkasının semptomu (çocuk, anne...)</td><td>1</td></tr>
+    <tr><td>G9</td><td>Mecaz ama anlam açık ("başım çatlıyor")</td><td>1</td></tr>
+    <tr><td>G10</td><td>Bozuk yazım / Türkçe karaktersiz</td><td>normal oku</td></tr>
+    <tr><td>G11</td><td>Tıbbi terim (dispne, vertigo, diyare, emezis, sefalji)</td><td>karşılığı</td></tr>
+    <tr><td>G12</td><td>Sadece tanı adı ("gastritim var"); <i>istisna: migren → baş ağrısı 1</i></td><td>0</td></tr>
+    <tr><td>G13</td><td>Tahlil / rapor değeri</td><td>0</td></tr>
+    <tr><td>G14</td><td>Birden fazla kişi: şikâyeti anlatılan herkesin semptomu</td><td>1</td></tr>
+  </table>
+  <p><b>G3 / G5 sınırı:</b> Mesaj yazıldığında sürüyorsa 1, tamamen bittiyse 0. "2 gün kustum, şimdi iyiyim" → 0; "kusmalar seyreldi" → 1.</p>
+  <h2>Sık zor durumlar</h2>
+  <table>
+    <tr><td>Mesaj kesik / yarım</td><td>Okuduğun kısma göre</td></tr>
+    <tr><td>Sadece tahlil sonucu / randevu sorusu</td><td>Hepsi 0</td></tr>
+    <tr><td>"Ateşi 37,2"</td><td>0; hasta "ateş" diyorsa 1</td></tr>
+    <tr><td>"Midem bulanıyor ama kusmadım"</td><td>bulantı_kusma 1</td></tr>
+    <tr><td>"Başım ağrımıyor ama dönüyor"</td><td>baş ağrısı 0, baş dönmesi 1</td></tr>
+    <tr><td>"Gribal enfeksiyon geçirdim"</td><td>0 (G12)</td></tr>
+    <tr><td>Hamilelik bulantısı</td><td>1</td></tr>
+    <tr><td>Bebek "ağlıyor, huzursuz"</td><td>0; "gaz sancısı / karnını tutuyor" açıkça varsa karın ağrısı 1</td></tr>
+  </table>
+  <h2>Diğer</h2>
+  <p>Kişi adı görürsen seçip <kbd>I</kbd> ile <code>[ISIM]</code> yap. Emin değilsen en makul etiketi ver ve not yaz.
+     Satır sırası ve <code>id</code>/<code>kaynak</code> sütunları araç tarafından değiştirilmez.</p>
+</aside>
+
+<script>
+"use strict";
+const SEMPTOMLAR = [
+  { k: "bas_agrisi", ad: "Baş ağrısı",
+    bir: "Baş, kafa, alın, şakak ya da başın arkasında ağrı, zonklama, basınç, \"çatlama\"; migren (G12 istisnası).",
+    sifir: "Boyun / ense ağrısı (baş söylenmiyorsa), yüz, diş, göz, kulak ağrısı. Baş dönmesi ayrı semptom.",
+    ornek: "\"Kafam zonkluyor\" → 1 · \"Ensem tutuldu\" → 0 · \"Sinüslerim yüzünden alnım ağrıyor\" → 1" },
+  { k: "bulanti_kusma", ad: "Bulantı / kusma",
+    bir: "Mide bulantısı, kusma, öğürme, \"midem kalkıyor\", \"çıkaracak gibi oluyorum\", bebeğin kusması.",
+    sifir: "Reflü, ekşime, ağza acı su gelmesi, geğirme, iştahsızlık (bulantı söylenmiyorsa), bebeğin normal gaz çıkarması.",
+    ornek: "\"Yemekten sonra midem bulanıyor\" → 1 · \"Ağzıma acı su geliyor\" → 0" },
+  { k: "ates", ad: "Ateş",
+    bir: "Ateş, yüksek ateş, ölçülen 37,5 °C ve üstü, \"ateşi çıktı\", \"ateşi düşmüyor\".",
+    sifir: "Sıcak basması (menopoz), tek başına terleme / gece terlemesi, \"vücudum ısınıyor\" gibi belirsiz his (nota yaz).",
+    ornek: "\"38,5 derece ateşi var\" → 1 · \"Ateş basmaları oluyor\" → 0 · \"Ateşi düştü, şimdi yok\" → 0" },
+  { k: "oksuruk", ad: "Öksürük",
+    bir: "Öksürük (kuru / balgamlı), öksürük nöbeti, öksürerek balgam çıkarma.",
+    sifir: "Sadece boğaz temizleme, gıcık hissi (öksürük söylenmiyorsa), geniz akıntısı.",
+    ornek: "\"Gece öksürükten uyuyamıyor\" → 1 · \"Boğazımı temizleyince balgam geliyor\" → 0" },
+  { k: "karin_agrisi", ad: "Karın ağrısı",
+    bir: "Karın, mide, göbek çevresi, alt karın ağrısı; sancı, kramp, kazınma, mide yanması; gaz sancısı; adet sancısı.",
+    sifir: "Kasık ağrısı, böğür / bel ağrısı, sadece şişkinlik ya da gaz (ağrı yoksa), göğüste yanma (reflü).",
+    ornek: "\"Midem kazınıyor\" → 1 · \"Karnım şişiyor\" → 0 · \"Bebeğin gaz sancısı var\" → 1" },
+  { k: "ishal", ad: "İshal",
+    bir: "İshal, sulu / cıvık dışkı, günde çok kez dışkılama, diyare.",
+    sifir: "Kabızlık, tek başına dışkı rengi değişimi, kanlı dışkı (ishal söylenmiyorsa, nota yaz).",
+    ornek: "\"Günde 5 kez sulu dışkılıyor\" → 1 · \"Kabızlık ve ishal arasında gidip geliyorum\" → 1" },
+  { k: "bogaz_agrisi", ad: "Boğaz ağrısı",
+    bir: "Boğaz ağrısı, yanması, yutkunurken acı / batma.",
+    sifir: "Sadece yumru / takılma hissi, sadece gıcık, ağrısız bademcik şişliği, ses kısıklığı.",
+    ornek: "\"Boğazımda ağrı ve yanma var\" → 1 · \"Boğazımda bir şey takılı gibi\" → 0" },
+  { k: "halsizlik", ad: "Halsizlik / yorgunluk",
+    bir: "Halsizlik, yorgunluk, bitkinlik, genel güçsüzlük, enerjisizlik, \"hiç halim yok\".",
+    sifir: "Tek bölgede güç kaybı, sadece uykusuzluk / uyku hali, isteksizlik / mutsuzluk (psikolojik).",
+    ornek: "\"Sürekli yorgun ve bitkinim\" → 1 · \"Sol bacağımda güçsüzlük var\" → 0" },
+  { k: "bas_donmesi", ad: "Baş dönmesi",
+    bir: "Baş dönmesi, sersemlik, dengesizlik hissi, vertigo, \"etraf dönüyor\", göz kararması, bayılacak gibi olma.",
+    sifir: "Sadece bayılma olayı (öncesindeki his anlatılmıyorsa nota yaz), sadece taşıt tutması.",
+    ornek: "\"Ayağa kalkınca gözlerim kararıyor\" → 1" },
+  { k: "nefes_darligi", ad: "Nefes darlığı",
+    bir: "Nefes darlığı, nefes alamama / alma güçlüğü, soluk soluğa kalma, \"nefesim yetmiyor\", dispne.",
+    sifir: "Sadece burun tıkanıklığı, hırıltı (darlık söylenmiyorsa), horlama, uyku apnesi.",
+    ornek: "\"Merdiven çıkınca nefesim daralıyor\" → 1 · \"Burnum tıkalı, nefes alamıyorum\" → 0" },
+];
+const TUSLAR = ["1","2","3","4","5","6","7","8","9","0"];
+const $ = (id) => document.getElementById(id);
+
+let durum = null;   // { ad, baslik, satirlar, col, pos, handle }
+
+// ---------- CSV ----------
+function csvOku(metin) {
+  if (metin.charCodeAt(0) === 0xFEFF) metin = metin.slice(1);
+  const satirlar = []; let satir = []; let alan = ""; let tirnak = false;
+  for (let i = 0; i < metin.length; i++) {
+    const c = metin[i];
+    if (tirnak) {
+      if (c === '"') { if (metin[i + 1] === '"') { alan += '"'; i++; } else tirnak = false; }
+      else alan += c;
+    } else if (c === '"') tirnak = true;
+    else if (c === ",") { satir.push(alan); alan = ""; }
+    else if (c === "\n" || c === "\r") {
+      if (c === "\r" && metin[i + 1] === "\n") i++;
+      satir.push(alan); satirlar.push(satir); satir = []; alan = "";
+    } else alan += c;
+  }
+  if (alan !== "" || satir.length) { satir.push(alan); satirlar.push(satir); }
+  return satirlar.filter(s => !(s.length === 1 && s[0] === ""));
+}
+const csvAlan = (v) => /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+function csvYaz() {
+  return [durum.baslik, ...durum.satirlar].map(s => s.map(csvAlan).join(",")).join("\n") + "\n";
+}
+
+// ---------- yükleme ----------
+function yukle(ad, metin, handle) {
+  const tablo = csvOku(metin);
+  if (tablo.length < 2) return alert("Dosya boş görünüyor.");
+  const baslik = tablo[0];
+  const col = {};
+  baslik.forEach((b, i) => col[b.trim()] = i);
+  const eksik = ["id", "metin", ...SEMPTOMLAR.map(s => s.k)].filter(k => !(k in col));
+  if (eksik.length) return alert("Bu dosyada şu sütunlar yok: " + eksik.join(", ") + "\nDoğru etiketleme dosyasını seçtiğinden emin ol.");
+  if (!("not" in col)) { baslik.push("not"); col.not = baslik.length - 1; }
+  const satirlar = tablo.slice(1).map(s => { while (s.length < baslik.length) s.push(""); return s; });
+  satirlar.forEach(s => SEMPTOMLAR.forEach(({ k }) => { s[col[k]] = normal(s[col[k]]); }));
+  durum = { ad, baslik, satirlar, col, pos: 0, handle: handle || null };
+
+  const kayit = yerelOku();
+  if (kayit && kayit.satirlar.length === satirlar.length) {
+    const dosyadaki = satirlar.filter(tamam).length;
+    const kayittaki = kayit.satirlar.filter(k => k.e.every(v => v === "0" || v === "1")).length;
+    if (kayittaki > 0 && confirm(`Bu dosya için tarayıcıda kayıtlı ilerleme var (${kayittaki}/${satirlar.length} tamam; dosyanın kendisinde ${dosyadaki}).\n\nKayıtlı ilerlemeden devam edilsin mi?`)) {
+      kayit.satirlar.forEach((k, i) => {
+        const s = satirlar[i];
+        if (String(s[col.id]) !== String(k.id)) return;
+        SEMPTOMLAR.forEach(({ k: ad }, j) => s[col[ad]] = k.e[j]);
+        s[col.not] = k.not; s[col.metin] = k.metin;
+      });
+      durum.pos = Math.min(kayit.pos || 0, satirlar.length - 1);
+    }
+  }
+  $("empty").hidden = true;
+  $("ana").classList.add("on"); $("altNav").classList.add("on"); $("serit").classList.add("on");
+  $("btnKaydet").disabled = false; $("btnEksik").disabled = false;
+  $("dosyaAdi").textContent = ad;
+  $("pilotBanner").hidden = !/^pilot_/i.test(ad);
+  seritKur(); goster(); kaydedildi(true);
+}
+const normal = (v) => { v = String(v ?? "").trim(); if (v === "1" || v === "1.0") return "1"; if (v === "0" || v === "0.0") return "0"; return v; };
+const tamam = (s) => SEMPTOMLAR.every(({ k }) => s[durum.col[k]] === "0" || s[durum.col[k]] === "1");
+const yarim = (s) => !tamam(s) && SEMPTOMLAR.some(({ k }) => s[durum.col[k]] !== "");
+
+// ---------- tarayıcı içi kayıt ----------
+const anahtar = () => `grup9_etiket::${durum.ad}::${durum.satirlar.length}::${durum.satirlar[0][durum.col.id]}`;
+function yerelOku() { try { return JSON.parse(localStorage.getItem(anahtar())); } catch { return null; } }
+function yerelYaz() {
+  const c = durum.col;
+  localStorage.setItem(anahtar(), JSON.stringify({
+    pos: durum.pos, zaman: Date.now(),
+    satirlar: durum.satirlar.map(s => ({ id: s[c.id], e: SEMPTOMLAR.map(({ k }) => s[c[k]]), not: s[c.not], metin: s[c.metin] })),
+  }));
+}
+let csvGuncel = true;
+function degisti() { yerelYaz(); kaydedildi(false); }
+function kaydedildi(v) { csvGuncel = v; $("saveState").textContent = v ? "" : "tarayıcıda saklandı · CSV henüz kaydedilmedi"; }
+
+// ---------- ekran ----------
+function semptomKur() {
+  const kutu = $("semptomlar");
+  SEMPTOMLAR.forEach((s, j) => {
+    const d = document.createElement("div");
+    d.className = "s"; d.dataset.j = j;
+    d.innerHTML = `<kbd class="k">${TUSLAR[j]}</kbd><span>${s.ad}</span><span class="v">–</span>`;
+    d.addEventListener("click", () => cevir(j));
+    d.addEventListener("mouseenter", () => tanimGoster(j));
+    kutu.appendChild(d);
+  });
+}
+function tanimGoster(j) {
+  const s = SEMPTOMLAR[j];
+  $("tanim").innerHTML = `<h3>${s.ad} <span class="hint">(${s.k})</span></h3>
+    <p><span class="ok">1:</span> ${s.bir}</p><p><span class="no">0:</span> ${s.sifir}</p><p class="hint">${s.ornek}</p>`;
+}
+function seritKur() {
+  const serit = $("serit"); serit.innerHTML = "";
+  durum.satirlar.forEach((_, i) => {
+    const h = document.createElement("i");
+    h.title = "Mesaj " + (i + 1);
+    h.addEventListener("click", () => git(i));
+    serit.appendChild(h);
+  });
+}
+function goster() {
+  const s = durum.satirlar[durum.pos], c = durum.col, n = durum.satirlar.length;
+  $("sira").textContent = `${durum.pos + 1} / ${n}`;
+  $("mid").textContent = s[c.id];
+  $("kaynak").textContent = "kaynak" in c ? s[c.kaynak] : "";
+  if ($("metin").value !== s[c.metin]) { $("metin").value = s[c.metin]; $("metin").scrollTop = 0; }
+  $("not").value = s[c.not];
+  document.querySelectorAll(".s").forEach((d, j) => {
+    const v = s[c[SEMPTOMLAR[j].k]];
+    d.classList.toggle("pos", v === "1"); d.classList.toggle("neg", v === "0");
+    d.querySelector(".v").textContent = v === "1" ? "Var" : v === "0" ? "Yok" : (v === "" ? "–" : "?" + v);
+  });
+  [...$("serit").children].forEach((h, i) => {
+    const r = durum.satirlar[i];
+    h.className = (tamam(r) ? "done" : yarim(r) ? "part" : "") + (i === durum.pos ? " cur" : "");
+  });
+  const t = durum.satirlar.filter(tamam).length;
+  $("progressText").textContent = `${t} / ${n} tamam`;
+  $("btnOnceki").disabled = durum.pos === 0;
+}
+
+// ---------- işlemler ----------
+function cevir(j) {
+  const s = durum.satirlar[durum.pos], i = durum.col[SEMPTOMLAR[j].k];
+  s[i] = s[i] === "1" ? "0" : "1";
+  tanimGoster(j); degisti(); goster();
+}
+function notKaydet() {
+  const s = durum.satirlar[durum.pos];
+  if (s[durum.col.not] !== $("not").value) { s[durum.col.not] = $("not").value; degisti(); }
+}
+function git(i) { notKaydet(); durum.pos = Math.max(0, Math.min(durum.satirlar.length - 1, i)); yerelYaz(); goster(); }
+function kaydetVeSonraki() {
+  notKaydet();
+  const s = durum.satirlar[durum.pos];
+  SEMPTOMLAR.forEach(({ k }) => { if (s[durum.col[k]] === "") s[durum.col[k]] = "0"; });
+  degisti();
+  if (durum.pos < durum.satirlar.length - 1) git(durum.pos + 1);
+  else { goster(); sonrakiEksik(true); }
+}
+function sonrakiEksik(sondan) {
+  const n = durum.satirlar.length;
+  for (let a = 1; a <= n; a++) {
+    const i = (durum.pos + a) % n;
+    if (!tamam(durum.satirlar[i])) return git(i);
+  }
+  if (sondan !== undefined) alert("Bütün mesajlar etiketlendi. Şimdi \"CSV olarak kaydet\" ile dosyayı kaydet.");
+  else alert("Eksik mesaj kalmadı.");
+}
+function isimYap() {
+  const ta = $("metin"), a = ta.selectionStart, b = ta.selectionEnd;
+  if (a === b) return alert("Önce metinde kişi adını fareyle seç, sonra [ISIM] düğmesine bas.");
+  const s = durum.satirlar[durum.pos];
+  s[durum.col.metin] = ta.value.slice(0, a) + "[ISIM]" + ta.value.slice(b);
+  ta.value = s[durum.col.metin];
+  degisti();
+}
+
+async function kaydet() {
+  notKaydet();
+  const eksik = durum.satirlar.filter(s => !tamam(s)).length;
+  if (eksik && !confirm(`${eksik} mesajda boş semptom hücresi var. Birleştirme kodu boş hücrede hata verir.\n\nYine de ara kayıt olarak kaydedilsin mi?`)) return;
+  const icerik = csvYaz();
+  if (durum.handle) {
+    try {
+      const w = await durum.handle.createWritable();
+      await w.write(icerik); await w.close();
+      kaydedildi(true); $("saveState").textContent = "dosyaya kaydedildi ✓";
+      return;
+    } catch (e) { console.warn("Dosyaya yazılamadı, indirmeye geçiliyor:", e); }
+  }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([icerik], { type: "text/csv;charset=utf-8" }));
+  a.download = durum.ad;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  kaydedildi(true);
+  $("saveState").textContent = `indirildi: ${durum.ad} → etiketleme/ klasörüne aynı adla koy`;
+}
+
+async function dosyaSec() {
+  if (window.showOpenFilePicker) {
+    try {
+      const [h] = await window.showOpenFilePicker({ types: [{ description: "CSV", accept: { "text/csv": [".csv"] } }] });
+      const f = await h.getFile();
+      return yukle(f.name, await f.text(), h);
+    } catch (e) { if (e.name === "AbortError") return; }
+  }
+  $("fileInput").click();
+}
+$("fileInput").addEventListener("change", async (e) => {
+  const f = e.target.files[0]; if (f) yukle(f.name, await f.text()); e.target.value = "";
+});
+const drop = $("drop");
+drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
+drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+drop.addEventListener("drop", async (e) => {
+  e.preventDefault(); drop.classList.remove("over");
+  const item = e.dataTransfer.items && e.dataTransfer.items[0];
+  let handle = null;
+  if (item && item.getAsFileSystemHandle) { try { handle = await item.getAsFileSystemHandle(); } catch {} }
+  const f = e.dataTransfer.files[0]; if (f) yukle(f.name, await f.text(), handle && handle.kind === "file" ? handle : null);
+});
+
+$("btnAc").onclick = dosyaSec; $("btnAc2").onclick = dosyaSec;
+$("btnKaydet").onclick = kaydet;
+$("btnEksik").onclick = () => sonrakiEksik();
+$("btnOnceki").onclick = () => git(durum.pos - 1);
+$("btnSonraki").onclick = kaydetVeSonraki;
+$("btnIsim").onclick = isimYap;
+$("btnYonerge").onclick = () => $("yonerge").classList.toggle("on");
+$("btnYonergeKapat").onclick = () => $("yonerge").classList.remove("on");
+$("not").addEventListener("input", () => { durum.satirlar[durum.pos][durum.col.not] = $("not").value; degisti(); });
+
+document.addEventListener("keydown", (e) => {
+  if (!durum || e.metaKey || e.ctrlKey || e.altKey) return;
+  const yaziyor = document.activeElement === $("not");
+  if (yaziyor) {
+    if (e.key === "Escape" || e.key === "Enter") { e.preventDefault(); $("not").blur(); if (e.key === "Enter") kaydetVeSonraki(); }
+    return;
+  }
+  const j = TUSLAR.indexOf(e.key);
+  if (j >= 0) { e.preventDefault(); cevir(j); }
+  else if (e.key === "Enter") { e.preventDefault(); kaydetVeSonraki(); }
+  else if (e.key === "ArrowRight") { e.preventDefault(); git(durum.pos + 1); }
+  else if (e.key === "ArrowLeft") { e.preventDefault(); git(durum.pos - 1); }
+  else if (e.key === "i" || e.key === "I" || e.key === "ı") { e.preventDefault(); isimYap(); }
+  else if (e.key === "n" || e.key === "N") { e.preventDefault(); $("not").focus(); }
+  else if (e.key === "Escape") $("yonerge").classList.remove("on");
+});
+window.addEventListener("beforeunload", (e) => { if (durum && !csvGuncel) { e.preventDefault(); e.returnValue = ""; } });
+
+semptomKur();
+// Test ve hata ayıklama için
+window.__etiket = { yukle, csvYaz, get durum() { return durum; } };
+</script>
+</body>
+</html>
