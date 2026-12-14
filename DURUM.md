@@ -17,7 +17,7 @@ Baseline sonuçları, BERTurk ölçümü ve zor örnekler analizi bu etiketlere 
 
 | # | Ne | Kim | Neyi kilitliyor |
 |---|---|---|---|
-| 1 | **Pilot etiketleme** (`pilot_Sena.csv`, `pilot_Baha.csv`, aynı 100 mesaj, danışmadan) | Sena, Baha | Kappa, yönerge v1.1, test etiketlemesinin başlaması |
+| 1 | **Pilot etiketleme** (`pilot_Sena.csv`, `pilot_Baha.csv`, aynı 100 mesaj, danışmadan). Baha: bitti (100/100), Sena: bekliyor | Sena | Kappa, yönerge v1.1, test etiketlemesinin başlaması |
 | 2 | Kappa ve anlaşmazlık toplantısı → yönerge v1.1 → `pilot_UZLASI.csv` | Sena | Kalan 500 mesaj |
 | 3 | **Test etiketlemesi**: herkes kendi `etiketleme/test_<ad>.csv` dosyası (100'er mesaj) | Herkes | `test_altin.csv` → tüm ölçümler |
 | 4 | Zor örnekler setinin seçilip etiketlenmesi (`data/zor_ornekler.csv`) | Baha | Son eğitim verisi, 11. hafta ölçümleri, araştırma sorusunun cevabı |
