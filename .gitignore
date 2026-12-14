@@ -221,3 +221,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Grup 9: 03 notebook'unun yeniden urettigi buyuk dosyalar (egitim_havuzu.csvden turetilir)
+data/egitim.csv
+data/dev.csv

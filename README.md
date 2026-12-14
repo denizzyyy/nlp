@@ -30,3 +30,22 @@ python etiketleme_araclari.py kappa etiketleme/pilot_Sena.csv etiketleme/pilot_B
 python etiketleme_araclari.py uzlasi etiketleme/pilot_Sena.csv etiketleme/pilot_anlasmazliklar.csv etiketleme/pilot_UZLASI.csv
 python etiketleme_araclari.py birlestir --proje .
 ```
+
+## Anahtar kelime sözlüğü ve baseline'lar (Can)
+
+| Dosya | Ne? |
+|---|---|
+| `ortak.py` | Semptom listesi ve ortak değerlendirme (micro/macro F1). 03, 04, 05 notebook'ları bunu içe aktarır |
+| `anahtar_kelime.py` | Sözlük ve olumsuzluk kuralı, yönerge v1.0'a göre. Türkçe karaktersiz yazımı da yakalar |
+| `test_anahtar_kelime.py` | Sözlük için örnek cümle testleri (yönerge örnekleri ve gerçek veride bulunan hatalar) |
+| `etiketleme/sozluk_kontrol.csv` | Sözlüğün her semptomda "var" dediği 20 rastgele örnek; `dogru_mu` sütunu elle doldurulup kesinlik tahmin edilir |
+| `03_baseline_Can.ipynb` | Zayıf etiketleme → `data/egitim.csv` + `data/dev.csv`; TF-IDF + LR; test ve zor örnekler setinde ölçüm |
+
+```bash
+python test_anahtar_kelime.py                                  # sözlüğü değiştirdikten sonra
+python anahtar_kelime.py ozet data/egitim_havuzu.csv           # semptom başına kaç mesaj işaretleniyor
+python anahtar_kelime.py kontrol data/egitim_havuzu.csv etiketleme/sozluk_kontrol.csv --n 20
+```
+
+`data/egitim.csv` ve `data/dev.csv` depoya konmaz: 03 notebook'u `egitim_havuzu.csv`'den yeniden üretir.
+Baha'nın `zor_ornekler.csv` dosyası hazır olunca 03 tekrar çalıştırılmalı, çünkü o mesajlar eğitimden çıkarılır.
