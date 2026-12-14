@@ -5,7 +5,7 @@ Veri: *Türkçe Tıbbi Soru-Cevap Veri Seti*, Zenodo 12770916 (DoktorSitesi hast
 
 | Dosya | Ne? |
 |---|---|
-| `docs/etiketleme_yonergesi.md` | Etiketleme yönergesi v1.0 (10 semptom tanımı, genel kurallar, zor durumlar) |
+| `docs/etiketleme_yonergesi.md` | Etiketleme yönergesi v1.1 (10 semptom tanımı, genel kurallar, zor durumlar, pilot kararları) |
 | `docs/semptom_listesi_ve_veri.md` | Semptom listesi, veri kaynağı, filtre, bölme istatistikleri |
 | `data/test_etiketsiz.csv` | 600 test mesajı (100 pilot + 500), seed 42 |
 | `data/egitim_havuzu.csv` | 40.522 mesaj; zayıf etiketleme / eğitim için (test mesajlarını içermez) |

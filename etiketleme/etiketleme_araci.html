@@ -143,7 +143,7 @@
 
 <aside id="yonerge">
   <div style="display:flex;justify-content:space-between;align-items:center">
-    <strong>Etiketleme yönergesi v1.0 (özet)</strong><button id="btnYonergeKapat">Kapat</button>
+    <strong>Etiketleme yönergesi v1.1 (özet)</strong><button id="btnYonergeKapat">Kapat</button>
   </div>
   <h2>Genel kurallar</h2>
   <table>
@@ -159,7 +159,7 @@
     <tr><td>G9</td><td>Mecaz ama anlam açık ("başım çatlıyor")</td><td>1</td></tr>
     <tr><td>G10</td><td>Bozuk yazım / Türkçe karaktersiz</td><td>normal oku</td></tr>
     <tr><td>G11</td><td>Tıbbi terim (dispne, vertigo, diyare, emezis, sefalji)</td><td>karşılığı</td></tr>
-    <tr><td>G12</td><td>Sadece tanı adı ("gastritim var"); <i>istisna: migren → baş ağrısı 1</i></td><td>0</td></tr>
+    <tr><td>G12</td><td>Sadece tanı adı ("gastritim var"); <i>istisna: migren → baş ağrısı 1; solunum yetmezliği + oksijen desteği → nefes darlığı 1 (v1.1)</i></td><td>0</td></tr>
     <tr><td>G13</td><td>Tahlil / rapor değeri</td><td>0</td></tr>
     <tr><td>G14</td><td>Birden fazla kişi: şikâyeti anlatılan herkesin semptomu</td><td>1</td></tr>
   </table>
@@ -173,6 +173,8 @@
     <tr><td>"Başım ağrımıyor ama dönüyor"</td><td>baş ağrısı 0, baş dönmesi 1</td></tr>
     <tr><td>"Gribal enfeksiyon geçirdim"</td><td>0 (G12)</td></tr>
     <tr><td>Hamilelik bulantısı</td><td>1</td></tr>
+    <tr><td>Ateşten korkmak, geçmiş ateşli havale (v1.1)</td><td>ateş 0</td></tr>
+    <tr><td>Balgam / kan tükürmek (v1.1)</td><td>öksürük 0, kusma 0</td></tr>
     <tr><td>Bebek "ağlıyor, huzursuz"</td><td>0; "gaz sancısı / karnını tutuyor" açıkça varsa karın ağrısı 1</td></tr>
   </table>
   <h2>Diğer</h2>
@@ -185,43 +187,43 @@
 const SEMPTOMLAR = [
   { k: "bas_agrisi", ad: "Baş ağrısı",
     bir: "Baş, kafa, alın, şakak ya da başın arkasında ağrı, zonklama, basınç, \"çatlama\"; migren (G12 istisnası).",
-    sifir: "Boyun / ense ağrısı (baş söylenmiyorsa), yüz, diş, göz, kulak ağrısı. Baş dönmesi ayrı semptom.",
+    sifir: "Boyun / ense ağrısı (baş söylenmiyorsa), yüz, diş, göz, kulak ağrısı. Baş dönmesi ayrı semptom. Ağrı/baskının başta olduğu açık değilse (belirsiz tek \"kafa\") 0 (v1.1).",
     ornek: "\"Kafam zonkluyor\" → 1 · \"Ensem tutuldu\" → 0 · \"Sinüslerim yüzünden alnım ağrıyor\" → 1" },
   { k: "bulanti_kusma", ad: "Bulantı / kusma",
-    bir: "Mide bulantısı, kusma, öğürme, \"midem kalkıyor\", \"çıkaracak gibi oluyorum\", bebeğin kusması.",
-    sifir: "Reflü, ekşime, ağza acı su gelmesi, geğirme, iştahsızlık (bulantı söylenmiyorsa), bebeğin normal gaz çıkarması.",
+    bir: "Mide bulantısı, kusma, öğürme, \"midem kalkıyor\", \"çıkaracak gibi oluyorum\", bebeğin kusması / \"yediğini çıkarıyor\"; öksürük ya da baş ağrısının yol açtığı kusma (v1.1).",
+    sifir: "Reflü, ekşime, ağza acı su gelmesi, geğirme, iştahsızlık (bulantı söylenmiyorsa), bebeğin normal gaz çıkarması. Tek başına mide ağrısı/gaz; balgam ya da kan tükürmek (v1.1).",
     ornek: "\"Yemekten sonra midem bulanıyor\" → 1 · \"Ağzıma acı su geliyor\" → 0" },
   { k: "ates", ad: "Ateş",
-    bir: "Ateş, yüksek ateş, ölçülen 37,5 °C ve üstü, \"ateşi çıktı\", \"ateşi düşmüyor\".",
-    sifir: "Sıcak basması (menopoz), tek başına terleme / gece terlemesi, \"vücudum ısınıyor\" gibi belirsiz his (nota yaz).",
+    bir: "Ateş, yüksek ateş, ölçülen 37,5 °C ve üstü, \"ateşi çıktı\", \"ateşi düşmüyor\"; mesajın konusu olan yakın dönem atakta yaşanan ateş (v1.1).",
+    sifir: "Sıcak basması (menopoz), tek başına terleme / gece terlemesi, \"vücudum ısınıyor\" gibi belirsiz his (nota yaz). Ateşten korkmak, geçmiş ateşli havale (v1.1).",
     ornek: "\"38,5 derece ateşi var\" → 1 · \"Ateş basmaları oluyor\" → 0 · \"Ateşi düştü, şimdi yok\" → 0" },
   { k: "oksuruk", ad: "Öksürük",
     bir: "Öksürük (kuru / balgamlı), öksürük nöbeti, öksürerek balgam çıkarma.",
-    sifir: "Sadece boğaz temizleme, gıcık hissi (öksürük söylenmiyorsa), geniz akıntısı.",
+    sifir: "Sadece boğaz temizleme, gıcık hissi (öksürük söylenmiyorsa), geniz akıntısı, öksürük söylenmeden balgam tükürme (v1.1).",
     ornek: "\"Gece öksürükten uyuyamıyor\" → 1 · \"Boğazımı temizleyince balgam geliyor\" → 0" },
   { k: "karin_agrisi", ad: "Karın ağrısı",
     bir: "Karın, mide, göbek çevresi, alt karın ağrısı; sancı, kramp, kazınma, mide yanması; gaz sancısı; adet sancısı.",
-    sifir: "Kasık ağrısı, böğür / bel ağrısı, sadece şişkinlik ya da gaz (ağrı yoksa), göğüste yanma (reflü).",
+    sifir: "Kasık ağrısı, böğür / bel / böbrek bölgesi ağrısı, sadece şişkinlik ya da gaz (ağrı yoksa), göğüste yanma (reflü), ağrısız garip hisler (\"içimde bir şey sürünüyor\") (v1.1).",
     ornek: "\"Midem kazınıyor\" → 1 · \"Karnım şişiyor\" → 0 · \"Bebeğin gaz sancısı var\" → 1" },
   { k: "ishal", ad: "İshal",
     bir: "İshal, sulu / cıvık dışkı, günde çok kez dışkılama, diyare.",
     sifir: "Kabızlık, tek başına dışkı rengi değişimi, kanlı dışkı (ishal söylenmiyorsa, nota yaz).",
     ornek: "\"Günde 5 kez sulu dışkılıyor\" → 1 · \"Kabızlık ve ishal arasında gidip geliyorum\" → 1" },
   { k: "bogaz_agrisi", ad: "Boğaz ağrısı",
-    bir: "Boğaz ağrısı, yanması, yutkunurken acı / batma.",
+    bir: "Boğaz ağrısı, yanması (reflüde de), yutkunurken acı / batma, tekrarlayan boğaz kızarması (v1.1).",
     sifir: "Sadece yumru / takılma hissi, sadece gıcık, ağrısız bademcik şişliği, ses kısıklığı.",
     ornek: "\"Boğazımda ağrı ve yanma var\" → 1 · \"Boğazımda bir şey takılı gibi\" → 0" },
   { k: "halsizlik", ad: "Halsizlik / yorgunluk",
-    bir: "Halsizlik, yorgunluk, bitkinlik, genel güçsüzlük, enerjisizlik, \"hiç halim yok\".",
-    sifir: "Tek bölgede güç kaybı, sadece uykusuzluk / uyku hali, isteksizlik / mutsuzluk (psikolojik).",
+    bir: "Halsizlik, yorgunluk, bitkinlik, genel güçsüzlük, enerjisizlik, \"hiç halim yok\", kendiliğinden \"çabuk yorulma\".",
+    sifir: "Tek bölgede güç kaybı, sadece uykusuzluk / uyku hali, isteksizlik / mutsuzluk (psikolojik), işe / efora bağlı olağan yorgunluk (v1.1).",
     ornek: "\"Sürekli yorgun ve bitkinim\" → 1 · \"Sol bacağımda güçsüzlük var\" → 0" },
   { k: "bas_donmesi", ad: "Baş dönmesi",
     bir: "Baş dönmesi, sersemlik, dengesizlik hissi, vertigo, \"etraf dönüyor\", göz kararması, bayılacak gibi olma.",
     sifir: "Sadece bayılma olayı (öncesindeki his anlatılmıyorsa nota yaz), sadece taşıt tutması.",
     ornek: "\"Ayağa kalkınca gözlerim kararıyor\" → 1" },
   { k: "nefes_darligi", ad: "Nefes darlığı",
-    bir: "Nefes darlığı, nefes alamama / alma güçlüğü, soluk soluğa kalma, \"nefesim yetmiyor\", dispne.",
-    sifir: "Sadece burun tıkanıklığı, hırıltı (darlık söylenmiyorsa), horlama, uyku apnesi.",
+    bir: "Nefes darlığı, nefes alamama / alma güçlüğü, soluk soluğa kalma, \"nefesim yetmiyor\", \"nefesim kesiliyor\", dispne; solunum yetmezliği + oksijen desteği (v1.1).",
+    sifir: "Sadece burun tıkanıklığı, hırıltı (darlık söylenmiyorsa), horlama, uyku apnesi, tek başına \"nefes alışverişinde hızlanma\" (v1.1).",
     ornek: "\"Merdiven çıkınca nefesim daralıyor\" → 1 · \"Burnum tıkalı, nefes alamıyorum\" → 0" },
 ];
 const TUSLAR = ["1","2","3","4","5","6","7","8","9","0"];

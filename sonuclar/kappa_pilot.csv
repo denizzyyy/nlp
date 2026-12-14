@@ -1,0 +1,11 @@
+semptom,kappa,uyum_%,A_pozitif,B_pozitif,anlasmazlik,uyari,yorum
+bas_agrisi,0.852,99.0,4,3,1,"az pozitif, oynak",çok iyi
+bulanti_kusma,0.221,94.0,3,5,6,,zayıf: yönerge belirsiz
+ates,0.559,97.0,2,5,3,,orta: tanımı netleştirin
+oksuruk,0.884,99.0,5,4,1,,çok iyi
+karin_agrisi,0.728,96.0,8,8,4,,iyi
+ishal,1.0,100.0,2,2,0,"az pozitif, oynak",çok iyi
+bogaz_agrisi,0.653,97.0,6,3,3,,iyi
+halsizlik,0.74,98.0,3,5,2,,iyi
+bas_donmesi,1.0,100.0,4,4,0,"az pozitif, oynak",çok iyi
+nefes_darligi,0.556,97.0,4,3,3,"az pozitif, oynak",orta: tanımı netleştirin
