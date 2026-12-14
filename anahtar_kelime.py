@@ -1,7 +1,9 @@
 """Anahtar kelime sözlüğü ve olumsuzluk kuralı (Can, 9. hafta).
 
 Hem baseline (03 notebook) hem de eğitim havuzunun zayıf etiketlenmesi bu dosyayı kullanır.
-Desenler docs/etiketleme_yonergesi.md (v1.0) tanımlarına göre yazıldı; yönerge değişirse burası da güncellenmeli.
+Desenler docs/etiketleme_yonergesi.md (v1.1) tanımlarına göre yazıldı; yönerge değişirse burası da güncellenmeli.
+Sözlük test mesajlarına bakılarak DEĞİL, yalnızca yönerge kurallarına ve eğitim havuzuna bakılarak düzeltilir
+(test setine göre ayar yapmak sonuçları şişirir).
 
 Kullanım:
     python anahtar_kelime.py ozet data/egitim_havuzu.csv
@@ -51,8 +53,8 @@ _ARA_AGRISIZ = r"\s+((?!ağr)[^\s.,;!?]+\s+)?"  # "baş ağrısına dönüşüyo
 
 SOZLUK = {
     "bas_agrisi": [
-        _BAS + _ARA + r"(ağr|zonk|çatl)",
-        _KAFA + _ARA + r"(ağr|zonk|çatl)",
+        _BAS + _ARA + r"(ağr|zonk|çatl|baskı)",   # v1.1: "kafamda baskı var" → 1
+        _KAFA + _ARA + r"(ağr|zonk|çatl|baskı)",
         r"\bbaşağr", r"migren", r"sefalji",
         r"\b(aln|şakağ|şakak)\w*" + _ARA + r"(ağr|zonk)",
     ],
@@ -61,6 +63,7 @@ SOZLUK = {
         r"\bkus(?!ur|ku)",          # kusma, kusuyor; "kusura bakmayın" değil
         r"\böğür",                  # öğürme; "böğür ağrısı" değil
         r"\bmidem kalk", r"emezis",
+        r"\b(yediği|yedikleri|mama|süt|emdiği)\w*" + _ARA + r"(geri\s+)?çıkar",  # v1.1: bebeğin yediğini çıkarması
     ],
     "ates": [
         r"\bateş",
@@ -81,6 +84,7 @@ SOZLUK = {
     "bogaz_agrisi": [
         r"\bboğaz\w*" + _ARA + r"(ağr|yan|acı|bat)",
         r"\byutkun\w*" + _ARA + r"(acı|ağr|bat)",
+        r"\bboğaz\w*" + _ARA + r"kızar",           # v1.1: tekrarlayan boğaz kızarması → 1
     ],
     "halsizlik": [
         r"halsiz", r"\byor(gun|ul)", r"\bbitkin", r"\btakatsiz", r"\bmecalsiz", r"\bdermansız",
@@ -94,14 +98,16 @@ SOZLUK = {
         r"\bbayılacak\s+gibi", r"\betraf\w*" + _ARA + r"dön",
     ],
     "nefes_darligi": [
-        r"\bnefes\w*" + _ARA + r"(dar|alam|alınam|zorlan|yetm)",
+        r"\bnefes\w*" + _ARA + r"(dar|alam|alınam|zorlan|yetm|kesil)",  # v1.1: "birden nefesim kesiliyor" → 1
         r"\bsoluk\s+soluğa", r"dispne",
     ],
 }
 
 # Eşleşmeden ÖNCE metinden silinen ifadeler: semptom kelimesi geçen ama semptom olmayanlar.
 HARIC = {
-    "ates": [r"ateş\s+düşürücü\w*", r"romatizmal\s+ateş\w*", r"akdeniz\s+ateş\w*", r"ateş\s+bas(ma|ıyo)\w*"],
+    "ates": [r"ateş\s+düşürücü\w*", r"romatizmal\s+ateş\w*", r"akdeniz\s+ateş\w*", r"ateş\s+bas(ma|ıyo)\w*",
+             r"ateşli\s+havale\w*",                      # v1.1: geçmiş ateşli havale → 0
+             r"\bateş\w*" + _ARA + r"(kork|endişe)\w*"],  # v1.1: ateşten korkmak → 0 (G6)
     "nefes_darligi": [r"\bburn\w*" + _ARA + r"nefes\w*" + _ARA + r"(alam|alınam)\w*"],
 }
 

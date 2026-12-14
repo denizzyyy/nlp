@@ -52,6 +52,15 @@ ORNEKLER = [
     ("ailevi akdeniz ateşi hastasıyım", set()),
     ("Burnum tıkalı, burnumdan nefes alamıyorum", set()),
     ("boyun ve baş agrısına dönüşüyor", {"bas_agrisi"}),
+    # Yönerge v1.1 kuralları
+    ("kafamda baskı var", {"bas_agrisi"}),
+    ("bebeğim yediğini hemen çıkarıyor", {"bulanti_kusma"}),
+    ("oğlumun sürekli boğazı kızarıyor", {"bogaz_agrisi"}),
+    ("gece birden nefesim kesiliyor", {"nefes_darligi"}),
+    ("ateşten çok korkuyorum", set()),
+    ("iki yaşındayken ateşli havale geçirdi", set()),
+    ("düzenli olarak balgam tükürüyorum", set()),
+    ("mide kramplarım oluyor", {"karin_agrisi"}),
 ]
 
 # Bilinen sınır: "başım" ile "dönüyor" arasında iki kelime olunca baş dönmesi yakalanmıyor.
