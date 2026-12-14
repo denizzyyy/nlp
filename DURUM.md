@@ -12,6 +12,8 @@ Baseline sonuçları, BERTurk ölçümü ve zor örnekler analizi bu etiketlere 
 | 14 Ara | Sena | Etiketleme yönergesi v1.0, tarayıcıda etiketleme aracı, kappa / uzlaşı / birleştirme kodu, pilot ve test dosyaları |
 | 14 Ara | Can | Anahtar kelime sözlüğü gerçek veriye göre yeniden yazıldı (`anahtar_kelime.py`, 39 test cümlesi), `ortak.py` depoya eklendi |
 | 14 Ara | Can | 03 notebook'u gerçek veriyle uçtan uca çalışıyor: zayıf etiketleme 36.415 eğitim + 4.047 dev mesajı, TF-IDF + LR eğitimi |
+| 14 Ara | Baha | Pilot etiketleme bitti (`pilot_Baha.csv`, 100/100), tereddütlü 26 satıra not eklendi |
+| 14 Ara | Baha | Zor örnekler seti hazır (`data/zor_ornekler.csv`): 263 mesaj, 6 kategori. Olumsuzluk ve çoklu kategorilerine 85 ek aday Can'ın sözlüğüyle seçildi (sözlük lehine seçim yanlılığı olabilir). 05 notebook'undaki iki regex düzeltildi |
 
 ## Bekleyenler (sırayla)
 
@@ -20,11 +22,10 @@ Baseline sonuçları, BERTurk ölçümü ve zor örnekler analizi bu etiketlere 
 | 1 | ~~**Pilot etiketleme**~~ (`pilot_Sena.csv`, `pilot_Baha.csv`, aynı 100 mesaj, danışmadan). Baha: bitti (100/100), Sena: bitti (100/100) | Sena | Kappa, yönerge v1.1, test etiketlemesinin başlaması |
 | 2 | Kappa ve anlaşmazlık toplantısı → yönerge v1.1 → `pilot_UZLASI.csv` | Sena | Kalan 500 mesaj |
 | 3 | **Test etiketlemesi**: herkes kendi `etiketleme/test_<ad>.csv` dosyası (100'er mesaj) | Herkes | `test_altin.csv` → tüm ölçümler |
-| 4 | Zor örnekler setinin seçilip etiketlenmesi (`data/zor_ornekler.csv`). Hazır: 263 mesaj, 6 kategori. Olumsuzluk ve çoklu kategorilerine 85 ek aday Can'ın sözlüğüyle seçildi (sözlük lehine seçim yanlılığı olabilir) | Baha | Son eğitim verisi, 11. hafta ölçümleri, araştırma sorusunun cevabı |
-| 5 | 03'ün yeniden çalıştırılması: son `egitim.csv` / `dev.csv` (zor örnekler çıkarılmış) | Can | Kağan'ın BERTurk eğitimi |
-| 6 | BERTurk'ün gerçek veriyle eğitimi (Colab, **T4 GPU**), eşik ayarı | Kağan | Ana karşılaştırma |
-| 7 | Baseline ve BERTurk sonuçlarının test ve zor örnekler setinde ölçülmesi | Can, Kağan | Rapor ve sunum |
-| 8 | Rapor bölümleri ve sunum | Herkes | Teslim |
+| 4 | 03'ün yeniden çalıştırılması: son `egitim.csv` / `dev.csv` (zor örnekler çıkarılmış) | Can | Kağan'ın BERTurk eğitimi |
+| 5 | BERTurk'ün gerçek veriyle eğitimi (Colab, **T4 GPU**), eşik ayarı | Kağan | Ana karşılaştırma |
+| 6 | Baseline ve BERTurk sonuçlarının test ve zor örnekler setinde ölçülmesi | Can, Kağan | Rapor ve sunum |
+| 7 | Rapor bölümleri ve sunum | Herkes | Teslim |
 
 Paralel yapılabilecekler (kimseyi beklemiyor):
 - Can: `etiketleme/sozluk_kontrol.csv` dosyasında `dogru_mu` sütununu doldurmak (sözlüğün kesinliği raporda gerçek sayıyla verilir).
