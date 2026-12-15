@@ -21,7 +21,6 @@ Baseline ve BERTurk'ün ana ölçümü bu etiketlere bağlı. Zor örnekler seti
 | 14 Ara | Can | 03 yeniden çalıştırıldı: zor örnekler (263) eğitimden çıkarıldı → son `egitim.csv` (36.233) + `dev.csv` (4.026) |
 | 14 Ara | Can | **Baseline'lar zor örnekler setinde ölçüldü** (`sonuclar/sonuclar.csv`), sonuçlar aşağıda |
 | 14 Ara | Can | `test_Can.csv` (100/100) etiketlendi. **Etiketler yapay zekâ (Claude) tarafından yönerge v1.1'e göre önerildi, Can kontrol edip değişiklik yapmadan onayladı.** Her satırın `not` sütununda gerekçe var; 12 sınır durum `KONTROL` ile işaretli. Raporda "100 mesaj yapay zekâ ön-etiketlemesi ve insan kontrolüyle etiketlendi" diye belirtilmeli |
-| 15 Ara | Deniz | `test_Deniz.csv` (100/100) etiketlendi. **Etiketler yapay zekâ (Claude) tarafından yönerge v1.1'e göre önerildi, Deniz 100 mesajın hepsini kontrol edip onayladı; sonuçta etiket değişikliği olmadı.** Raporda Can'ınki gibi "yapay zekâ ön-etiketlemesi ve insan kontrolü" diye belirtilmeli |
 
 ## İlk sonuçlar: zor örnekler seti (263 mesaj, Baha'nın etiketleri)
 
