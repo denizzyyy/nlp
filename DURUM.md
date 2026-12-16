@@ -1,7 +1,6 @@
 # Grup 9 · Proje Durumu (14 Aralık 2026)
 
-Takvime göre 12. haftadayız; sunumlar son iki hafta. **Projeyi kilitleyen tek şey: test seti etiketlemesi (100/600, yalnızca pilot).**
-Baseline ve BERTurk'ün ana ölçümü bu etiketlere bağlı. Zor örnekler setinde ilk baseline sonuçları çıktı (aşağıda).
+Takvime göre 12. haftadayız; sunumlar son iki hafta. **Test seti etiketlemesi bitti: `data/test_altin.csv` (600/600).** Sırada baseline ve BERTurk'ün bu set üzerinde ölçülmesi. Zor örnekler setinde ilk baseline sonuçları çıktı (aşağıda).
 
 ## Gelişmeler
 
@@ -22,6 +21,8 @@ Baseline ve BERTurk'ün ana ölçümü bu etiketlere bağlı. Zor örnekler seti
 | 14 Ara | Can | **Baseline'lar zor örnekler setinde ölçüldü** (`sonuclar/sonuclar.csv`), sonuçlar aşağıda |
 | 14 Ara | Can | `test_Can.csv` (100/100) etiketlendi. **Etiketler yapay zekâ (Claude) tarafından yönerge v1.1'e göre önerildi, Can kontrol edip değişiklik yapmadan onayladı.** Her satırın `not` sütununda gerekçe var; 12 sınır durum `KONTROL` ile işaretli. Raporda "100 mesaj yapay zekâ ön-etiketlemesi ve insan kontrolüyle etiketlendi" diye belirtilmeli |
 | 15 Ara | Deniz | `test_Deniz.csv` (100/100) tamamlandı. Deniz 100 mesajın hepsini yönerge v1.1'e göre tek tek kontrol edip onayladı |
+| 17 Ara | Sena | `test_Sena.csv` (100/100). **Etiketler yapay zekâ (Claude) tarafından yönerge v1.1'e göre önerildi, Sena kontrol edip değişiklik yapmadan onayladı.** 13 sınır durum işaretliydi. Raporda "100 mesaj yapay zekâ ön-etiketlemesi ve insan kontrolüyle etiketlendi" diye belirtilmeli |
+| 17 Ara | Sena | **`data/test_altin.csv` oluşturuldu:** pilot uzlaşısı + 5 test dosyası = 600 mesaj, eksik/çift yok. 150 mesajda en az bir semptom (110 tek, 40 çoklu), 450 semptomsuz. En sık karın ağrısı (36), halsizlik (30), baş dönmesi (28); en az ishal (9), boğaz ağrısı (10) |
 
 ## İlk sonuçlar: zor örnekler seti (263 mesaj, Baha'nın etiketleri)
 
@@ -44,10 +45,9 @@ Bu bulgu zor örneklere bakılarak çıktığı için sözlük buna göre DÜZEL
 
 | # | Ne | Kim | Neyi kilitliyor |
 |---|---|---|---|
-| 1 | **Test etiketlemesi** (yönerge v1.1 ile): herkes kendi `etiketleme/test_<ad>.csv` dosyası (100'er mesaj) | Herkes | `test_altin.csv` → ana ölçüm |
-| 2 | BERTurk'ün gerçek veriyle eğitimi (Colab, **T4 GPU**), eşik ayarı; ilk ölçüm zor örnekler setinde yapılabilir | Kağan | Ana karşılaştırma |
-| 3 | Baseline ve BERTurk'ün altın test setinde ölçülmesi (03'ün son iki hücresi) | Can, Kağan | Rapor ve sunum |
-| 4 | Rapor bölümleri ve sunum | Herkes | Teslim |
+| 1 | BERTurk'ün gerçek veriyle eğitimi (Colab, **T4 GPU**), eşik ayarı; ilk ölçüm zor örnekler setinde yapılabilir | Kağan | Ana karşılaştırma |
+| 2 | Baseline ve BERTurk'ün altın test setinde ölçülmesi (03'ün son iki hücresi) | Can, Kağan | Rapor ve sunum |
+| 3 | Rapor bölümleri ve sunum | Herkes | Teslim |
 
 Paralel yapılabilecekler (kimseyi beklemiyor):
 - Can: `etiketleme/sozluk_kontrol.csv` dosyasında `dogru_mu` sütununu doldurmak (sözlüğün kesinliği raporda gerçek sayıyla verilir).
@@ -57,4 +57,5 @@ Paralel yapılabilecekler (kimseyi beklemiyor):
 ## Notlar
 - Colab'den çalışanlar: yeni `ortak.py`, `anahtar_kelime.py` ve `03_baseline_Can.ipynb` Drive'daki `grup9_nlp` klasörüne de kopyalanmalı.
 - Test etiketlemesine başlamadan: `docs/etiketleme_yonergesi.md` (v1.1) ve `etiketleme/etiketleme_araci.html` güncel halleriyle kullanılmalı (Drive'daki eski kopyalar v1.0).
+- **Rapor için:** test setinin en az 200 mesajı (`test_Can.csv`, `test_Sena.csv`) yapay zekâ ön-etiketi + insan kontrolüyle etiketlendi; yöntem ve sınırlamalar bölümünde yazılmalı (ön-etiket kontrol edeni kendi önerisine çekebilir). Test setinde her mesajı tek kişi etiketledi; insan uyumu yalnızca pilotta (100 mesaj, κ 0,719) ölçüldü.
 - `data/egitim.csv` ve `data/dev.csv` depoya konmaz; 03 notebook'unun ilk üç kod hücresi (yaklaşık 15 sn) aynı dosyaları üretir (seed 42, sözlük sabit).

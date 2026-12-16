@@ -10,7 +10,8 @@ Veri: *Türkçe Tıbbi Soru-Cevap Veri Seti*, Zenodo 12770916 (DoktorSitesi hast
 | `data/test_etiketsiz.csv` | 600 test mesajı (100 pilot + 500), seed 42 |
 | `data/egitim_havuzu.csv` | 40.522 mesaj; zayıf etiketleme / eğitim için (test mesajlarını içermez) |
 | `etiketleme/pilot_Sena.csv`, `pilot_Baha.csv` | Pilot: aynı 100 mesaj, **birbirine danışmadan** etiketlenecek |
-| `etiketleme/test_<ad>.csv` | Kalan 500 mesaj, kişi başı 100 |
+| `etiketleme/test_<ad>.csv` | Kalan 500 mesaj, kişi başı 100. `test_Can.csv` ve `test_Sena.csv`: yapay zekâ ön-etiketi + insan kontrolü |
+| `data/test_altin.csv` | Altın test seti: 600 mesaj (pilot uzlaşısı + 5 test dosyası) |
 | `etiketleme/etiketleme_araci.html` | Tarayıcıda etiketleme aracı (aşağıda) |
 | `etiketleme_araclari.py` | Hazırlama, kappa, uzlaşı, birleştirme kodu |
 | `02_etiketleme_Sena_v2.ipynb` | Colab notebook'u (v2) |
