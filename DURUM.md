@@ -1,6 +1,30 @@
 # Grup 9 · Proje Durumu (14 Aralık 2026)
 
-Takvime göre 12. haftadayız; sunumlar son iki hafta. **Test seti etiketlemesi bitti: `data/test_altin.csv` (600/600).** Sırada baseline ve BERTurk'ün bu set üzerinde ölçülmesi. Zor örnekler setinde ilk baseline sonuçları çıktı (aşağıda).
+Takvime göre 12. haftadayız; sunumlar son iki hafta. **Test seti etiketlemesi bitti: `data/test_altin.csv` (600/600).** Baseline'lar altın test setinde ölçüldü (aşağıda). **Sırada: BERTurk (Kağan).**
+
+## Ana sonuçlar: altın test seti (600 mesaj, 202 pozitif etiket)
+
+| Model | Micro F1 | Macro F1 | Tam eşleşme |
+|---|---|---|---|
+| Çoğunluk sınıfı | 0,000 | 0,000 | 0,750 |
+| **Anahtar kelime** | **0,799** | **0,792** | 0,878 |
+| Anahtar kelime + olumsuzluk | 0,764 | 0,759 | 0,877 |
+| TF-IDF + LR | 0,740 | 0,732 | 0,855 |
+| BERTurk | bekleniyor | bekleniyor | bekleniyor |
+
+- En zor semptomlar (anahtar kelime, F1): karın ağrısı 0,63 (duyarlılık 0,50: "midem ağrıyor" dışındaki anlatımlar kaçıyor), nefes darlığı 0,70.
+- Olumsuzluk kuralı kesinliği artırıyor (0,79 → 0,84) ama duyarlılığı düşürüyor (0,81 → 0,70); zor örneklerdeki bulguyla aynı.
+- TF-IDF + LR, kendi öğretmeni olan sözlüğü geçemiyor: zayıf etiketlerle eğitildiği için sözlüğün hatalarını da öğreniyor (boğaz ağrısında F1 0,43).
+
+**Yapay zekâ etiketi kontrolü:** Sözlük de test etiketlerinin bir kısmı da yapay zekâ ile hazırlandığı için skor şişmiş olabilir mi diye
+alt kümelerde ayrıca ölçüldü (micro F1). Yalnızca insan etiketli pilot uzlaşısında anahtar kelime skoru daha yüksek; şişme belirtisi yok,
+modellerin sıralaması her alt kümede aynı.
+
+| Alt küme | Mesaj | Anahtar kelime | + olumsuzluk | TF-IDF + LR |
+|---|---|---|---|---|
+| İnsan: pilot uzlaşısı (Sena + Baha, bağımsız) | 100 | 0,843 | 0,795 | 0,729 |
+| YZ ön-etiketli (Can, Sena, Kağan dosyaları) | 300 | 0,767 | 0,736 | 0,725 |
+| Deniz + Baha dosyaları | 200 | 0,824 | 0,789 | 0,773 |
 
 ## Gelişmeler
 
@@ -23,6 +47,7 @@ Takvime göre 12. haftadayız; sunumlar son iki hafta. **Test seti etiketlemesi 
 | 15 Ara | Deniz | `test_Deniz.csv` (100/100) tamamlandı. Deniz 100 mesajın hepsini yönerge v1.1'e göre tek tek kontrol edip onayladı |
 | 17 Ara | Sena | `test_Sena.csv` (100/100). **Etiketler yapay zekâ (Claude) tarafından yönerge v1.1'e göre önerildi, Sena kontrol edip değişiklik yapmadan onayladı.** 13 sınır durum işaretliydi. Raporda "100 mesaj yapay zekâ ön-etiketlemesi ve insan kontrolüyle etiketlendi" diye belirtilmeli |
 | 17 Ara | Sena | **`data/test_altin.csv` oluşturuldu:** pilot uzlaşısı + 5 test dosyası = 600 mesaj, eksik/çift yok. 150 mesajda en az bir semptom (110 tek, 40 çoklu), 450 semptomsuz. En sık karın ağrısı (36), halsizlik (30), baş dönmesi (28); en az ishal (9), boğaz ağrısı (10) |
+| 17 Ara | Can | **Baseline'lar altın test setinde ölçüldü** (`sonuclar/sonuclar.csv`): anahtar kelime macro F1 0,792, + olumsuzluk 0,759, TF-IDF + LR 0,732. İnsan / YZ etiketli alt kümelerde ayrıca kontrol edildi (yukarıda) |
 
 ## İlk sonuçlar: zor örnekler seti (263 mesaj, Baha'nın etiketleri)
 
@@ -46,7 +71,7 @@ Bu bulgu zor örneklere bakılarak çıktığı için sözlük buna göre DÜZEL
 | # | Ne | Kim | Neyi kilitliyor |
 |---|---|---|---|
 | 1 | BERTurk'ün gerçek veriyle eğitimi (Colab, **T4 GPU**), eşik ayarı; ilk ölçüm zor örnekler setinde yapılabilir | Kağan | Ana karşılaştırma |
-| 2 | Baseline ve BERTurk'ün altın test setinde ölçülmesi (03'ün son iki hücresi) | Can, Kağan | Rapor ve sunum |
+| 2 | BERTurk'ün altın test setinde ve zor örneklerde ölçülmesi (baseline'lar ölçüldü, yukarıda) | Kağan, Baha | Rapor ve sunum |
 | 3 | Rapor bölümleri ve sunum | Herkes | Teslim |
 
 Paralel yapılabilecekler (kimseyi beklemiyor):
