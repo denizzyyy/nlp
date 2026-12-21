@@ -47,6 +47,7 @@
 | 17 Ara | Sena | **`data/test_altin.csv` oluşturuldu:** pilot uzlaşısı + 5 test dosyası = 600 mesaj, eksik/çift yok. 150 mesajda en az bir semptom (110 tek, 40 çoklu), 450 semptomsuz. En sık karın ağrısı (36), halsizlik (30), baş dönmesi (28); en az ishal (9), boğaz ağrısı (10) |
 | 17 Ara | Can | **Baseline'lar altın test setinde ölçüldü** (`sonuclar/sonuclar.csv`): anahtar kelime macro F1 0,792, + olumsuzluk 0,759, TF-IDF + LR 0,732. İnsan / YZ etiketli alt kümelerde ayrıca kontrol edildi (yukarıda) |
 | 21 Ara | Kağan | BERTurk gerçek veriyle yeniden eğitildi. Altın test ve zor örnekler ölçüldü. v3 notebook’u ve sonuç CSV’si depoya eklendi. |
+| 21 Ara | Baha | Raporun "İlgili Çalışmalar" bölümü ve kaynakçası yazıldı (`docs/literatur_notlari.md`, 12 kaynak) |
 
 ## Zor örnekler seti (263 mesaj, Baha'nın etiketleri)
 
@@ -83,7 +84,7 @@ Bu bulgu zor örneklere bakılarak çıktığı için sözlük buna göre DÜZEL
 
 - Rapor ve sunumu tamamlayın. Altın test sonuçlarını ana karşılaştırmada, zor örnekleri hata analizi bölümünde kullanın.
 - Can: `etiketleme/sozluk_kontrol.csv` dosyasındaki `dogru_mu` sütununu doldurun.
-- Baha: Literatür notlarını rapora ekleyin.
+- Rapor: `docs/literatur_notlari.md` metni "İlgili Çalışmalar" bölümü olarak rapor dosyasına aktarılacak.
 
 ## Notlar
 - Colab'den çalışanlar: yeni `ortak.py`, `anahtar_kelime.py` ve `03_baseline_Can.ipynb` Drive'daki `grup9_nlp` klasörüne de kopyalanmalı.
